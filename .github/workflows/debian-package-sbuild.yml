@@ -38,7 +38,7 @@ jobs:
 
       - name: save artifact
         # https://github.com/actions/upload-artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.codename }}
           path: debian/artifacts/
