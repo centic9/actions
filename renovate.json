@@ -6,6 +6,10 @@
 	  "groupName": "Apache Tika"
 	},
 	{
+	  "matchPackageNames": ["org.apache.poi:*"],
+	  "groupName": "Apache POI"
+	},
+	{
 	  "matchPackageNames": ["org.junit.*:*"],
 	  "groupName": "org.junit"
 	},
