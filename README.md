@@ -71,6 +71,15 @@ If you require a full git-checkout, you can use
           fullCheckout: true
 ```
 
+The full checkout fetches `master` and `main` by default. To select different
+branches, provide a comma-separated list; wildcards are supported:
+
+```yaml
+        with:
+          fullCheckout: true
+          fullCheckoutBranches: 'master,release/*'
+```
+
 If additional Ubuntu/Debian packages are required, use the following
 
 ```yaml
