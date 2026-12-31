@@ -1,3 +1,13 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json"
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "packageRules": [
+	{
+	  "matchPackageNames": ["org.junit.*:*"],
+	  "groupName": "org.junit"
+	},
+	{
+	  "matchPackageNames": ["org.apache.commons:*", "commons-io:*"],
+	  "groupName": "org.apache.commons and commons-io"
+	}
+  ]
 }
