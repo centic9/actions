@@ -2,6 +2,10 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "packageRules": [
 	{
+	  "matchPackageNames": ["org.apache.tika:*"],
+	  "groupName": "Apache Tika"
+	},
+	{
 	  "matchPackageNames": ["org.junit.*:*"],
 	  "groupName": "org.junit"
 	},
