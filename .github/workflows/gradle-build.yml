@@ -3,9 +3,8 @@
 # See https://docs.github.com/en/actions/learn-github-actions/reusing-workflows
 #
 # Supported inputs
-# * fullCheckout: boolean, fetches sources with all commits from selected branches
-# * fullCheckoutBranches: comma-separated branch names or patterns to fetch when
-#   fullCheckout is enabled; defaults to "master,main"
+# * fullCheckout: boolean, fetches sources with depth=0 by default,
+#   but allows to fetch the full repository if necessary for a build
 # * isApplication: boolean, if specified, also builds Gradle "installDist"
 # * addPackage: string, if specified, installs the given Debian/Ubuntu packages via "apt-get"
 #
@@ -26,10 +25,6 @@ on:
       fullCheckout:
         required: false
         type: boolean
-      fullCheckoutBranches:
-        required: false
-        type: string
-        default: master,main
       addPackage:
         required: false
         type: string
@@ -53,49 +48,7 @@ jobs:
         if: ${{ inputs.fullCheckout }}
         uses: actions/checkout@v7
         with:
-          fetch-depth: 1
-
-      - name: Fetch full checkout branches
-        if: ${{ inputs.fullCheckout }}
-        shell: bash
-        env:
-          FULL_CHECKOUT_BRANCHES: ${{ inputs.fullCheckoutBranches }}
-        run: |
-          set -euo pipefail
-
-          refspecs=()
-          IFS=',' read -ra branches <<< "$FULL_CHECKOUT_BRANCHES"
-          for branch in "${branches[@]}"; do
-            branch="${branch#"${branch%%[![:space:]]*}"}"
-            branch="${branch%"${branch##*[![:space:]]}"}"
-            [[ -z "$branch" ]] && continue
-            if [[ "$branch" == -* || "$branch" == *[[:space:]]* ]]; then
-              echo "::error::Invalid branch pattern '$branch'"
-              exit 1
-            fi
-
-            matching_refs="$(git ls-remote --heads origin "refs/heads/$branch")"
-            if [[ -n "$matching_refs" ]]; then
-              refspecs+=( "+refs/heads/$branch:refs/remotes/origin/$branch" )
-            else
-              echo "::notice::Branch pattern '$branch' did not match any remote branch"
-            fi
-          done
-
-          if ((${#refspecs[@]} > 0)); then
-            git fetch --no-tags --prune --unshallow origin "${refspecs[@]}"
-          fi
-
-          mapfile -t remote_refs < <(git for-each-ref --format='%(refname)' refs/remotes/origin/)
-          for remote_ref in "${remote_refs[@]}"; do
-            [[ "$remote_ref" == "refs/remotes/origin/HEAD" ]] && continue
-            branch="${remote_ref#refs/remotes/origin/}"
-            if ! git show-ref --verify --quiet "refs/heads/$branch"; then
-              git branch "$branch" "$remote_ref"
-              git config "branch.$branch.remote" origin
-              git config "branch.$branch.merge" "refs/heads/$branch"
-            fi
-          done
+          fetch-depth: 0
 
       - name: Set up JDK
         uses: actions/setup-java@v6
