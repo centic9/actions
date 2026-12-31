@@ -86,27 +86,16 @@ jobs:
             git fetch --no-tags --prune --unshallow origin "${refspecs[@]}"
           fi
 
-          default_branch="$(git symbolic-ref --short -q HEAD || true)"
-          default_commit="$(git rev-parse HEAD)"
-          echo "Default branch: ${default_branch:-<detached>}"
-          echo "Default commit: $default_commit"
           mapfile -t remote_refs < <(git for-each-ref --format='%(refname)' refs/remotes/origin/)
           for remote_ref in "${remote_refs[@]}"; do
             [[ "$remote_ref" == "refs/remotes/origin/HEAD" ]] && continue
             branch="${remote_ref#refs/remotes/origin/}"
-            echo "Checking out branch: $branch"
             if ! git show-ref --verify --quiet "refs/heads/$branch"; then
-              git checkout -b "$branch" "$remote_ref"
-            else
-              git checkout "$branch"
+              git branch "$branch" "$remote_ref"
+              git config "branch.$branch.remote" origin
+              git config "branch.$branch.merge" "refs/heads/$branch"
             fi
           done
-
-          if [[ -n "$default_branch" ]]; then
-            git checkout "$default_branch"
-          else
-            git checkout --detach "$default_commit"
-          fi
 
       - name: Set up JDK
         uses: actions/setup-java@v6
