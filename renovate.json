@@ -10,6 +10,10 @@
 	  "groupName": "Apache POI"
 	},
 	{
+	  "matchPackageNames": ["org.eclipse.jgit:*"],
+	  "groupName": "JGit"
+	},
+	{
 	  "matchPackageNames": ["com.fasterxml.jackson.*:*", "tools.jackson.*:*"],
 	  "groupName": "Jackson"
 	},
